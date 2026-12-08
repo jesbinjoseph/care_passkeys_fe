@@ -1,23 +1,24 @@
 # care_passkeys_fe
 
-Frontend plug for passkey sign-in in **CARE 3.1** (care_fe `develop`). It works with stock care_fe; no core code changes are needed.
+Frontend plug for passkey sign-in in **CARE 3.1**. It works with stock care_fe, both the `3.1/base` release branch and `develop`; no core code changes are needed.
 
 Requires the backend plug [`care_passkeys`](https://github.com/jesbinjoseph/care_passkeys).
 
 | Where | How | What it does |
 |---|---|---|
-| Staff login page | Override of `StaffLoginForm` (condition `page: "login"`) | Renders the stock form unchanged, then an "or" divider and a **Sign in with a passkey** button below the card |
+| Staff login page | Override of `Login` | Renders the stock page unchanged and places an "or" divider and a **Sign in with a passkey** button directly after the staff form, inside the login card. Hidden on the patient tab and on forgot-password |
 | Own profile | `UserProfileSections` slot | **Passkeys** section: list, add (current password, plus a TOTP code if TOTP is on), rename and remove |
 
 Without WebAuthn (plain HTTP outside `localhost`, or an old browser), the login page stays stock and the profile shows a one-line explanation.
 
 ## Deployment requirements
 
-1. **Build care_fe with the override registered.** `REACT_MFE_REGISTERED_COMPONENTS` must include `StaffLoginForm`, comma-separated alongside any components already listed, e.g.:
+1. **Build care_fe with the override registered.** `REACT_MFE_REGISTERED_COMPONENTS` must include `Login`, comma-separated alongside any components already listed, e.g.:
    ```env
-   REACT_MFE_REGISTERED_COMPONENTS=StaffLoginForm
+   REACT_MFE_REGISTERED_COMPONENTS=Login
    ```
-   This is a **build-time** setting; `runtime-env.js` can't add it later. Without it, the profile section still works but the login page has no passkey button.
+   - This is a **build-time** setting; `runtime-env.js` can't add it later. Without it, the profile section still works but the login page has no passkey button.
+   - Use `Login`, not `StaffLoginForm`: `StaffLoginForm` exists only on `develop`, and on `3.1/base` an unknown name **fails the care_fe build**. `Login` exists on both.
 2. **Host this plug's `dist/`** somewhere the frontend can load it, and add that host to the frontend's CSP.
 3. **Enable it in Admin → Apps:**
    - slug: `care_passkeys_fe`
@@ -32,7 +33,8 @@ Without WebAuthn (plain HTTP outside `localhost`, or an old browser), the login 
   - Colours, radius and fonts come from care_fe's theme tokens, so light, dark, colour-vision and high-contrast themes apply automatically.
   - The e2e suite compares the computed styles of every host element with the plug blocked and enabled, and fails on any difference.
 - **Failure isolation:** the override renders the stock form first and lazy-loads the button inside its own error boundary. If the plug's code is slow or fails, the login page stays stock.
-- **Late-loading plug:** care_fe renders the login page before plugs finish loading, and the override then remounts the form. The override restores what the user already did: the typed password, its shown/hidden state, the focus and the cursor position. The e2e suite covers this.
+- **Placement:** `Login` has no slot for extra content, so the button is portalled into a `display: contents` node kept directly after the staff form (`form:has(#password)`). The node has no box of its own, so it can't add gaps or change the layout around it.
+- **Late-loading plug:** care_fe renders the login page before plugs finish loading, and the override then remounts the page. The override restores what the user already did: the typed username and password (one field at a time, because `Login` keeps both in one state object), the password's shown/hidden state, the focus and the cursor position. The e2e suite covers this.
 - **Finishing sign-in:** care_fe gives plugs no login-completion hook, so `src/lib/session.ts` does what core's `signIn` does:
   1. clears per-user caches;
   2. removes other users' questionnaire drafts;
@@ -54,7 +56,7 @@ Builds with **Vite 6**, as ohcnetwork's own plugs do. With Vite 8, `@originjs/vi
 
 `e2e/passkey.spec.ts` runs in Chromium against a local stack, using a CDP virtual authenticator. The stack:
 - care backend with `care_passkeys` on `:9031` (`PASSKEY_RP_ID=localhost`, origin `http://localhost:4031`);
-- care_fe `develop` on `:4031`, built with `REACT_MFE_REGISTERED_COMPONENTS=StaffLoginForm`;
+- care_fe `3.1/base` or `develop` on `:4031`, built with `REACT_MFE_REGISTERED_COMPONENTS=Login`;
 - this plug on `:4231`, enabled.
 
 ```bash
@@ -65,6 +67,7 @@ The tests cover:
 - add a passkey, then sign in with it (following `?redirect=`), rename it, remove it, and check the removed passkey fails gracefully;
 - the card is hidden on other users' profiles;
 - typing, password reveal and focus survive the late override swap;
+- the button follows the staff form only (not on forgot-password or the patient tab);
 - cancelling the browser prompt shows no error;
 - the button is hidden without WebAuthn;
 - the host's styling is unchanged.

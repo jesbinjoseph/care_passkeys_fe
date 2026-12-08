@@ -1,6 +1,6 @@
 /**
  * Finishes a passkey sign-in the way care_fe 3.1 finishes a password one
- * (StaffLoginForm.handleSubmit + AuthUserProvider's signIn onSuccess).
+ * (Login's handleSubmit + AuthUserProvider's signIn onSuccess).
  *
  * The auth context gives plugins no hook for this, and AuthUserProvider only
  * reads tokens when it mounts, so this writes them and reloads the page. The

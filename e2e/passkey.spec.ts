@@ -2,7 +2,7 @@ import { type CDPSession, type Page, expect, test } from "@playwright/test";
 
 /**
  * End-to-end tests against a running CARE 3.1 stack (see README). care_fe must
- * be built/served with REACT_MFE_REGISTERED_COMPONENTS including StaffLoginForm
+ * be built/served with REACT_MFE_REGISTERED_COMPONENTS including Login
  * and this plug enabled.
  */
 
@@ -39,13 +39,15 @@ async function credentialCount(cdp: CDPSession, authenticatorId: string) {
 }
 
 const homeHeading = (page: Page) =>
-  page.getByRole("heading", { name: /^Good (Morning|Afternoon|Evening), .+/ });
+  page.getByRole("heading", {
+    name: /^(Good (Morning|Afternoon|Evening), |Hey ).+/,
+  });
 
 async function signInWithPassword(page: Page) {
   await page.goto("/login");
   await page.getByRole("textbox", { name: /username/i }).fill(USERNAME);
   await page.getByLabel(/^password$/i).fill(PASSWORD);
-  await page.getByRole("button", { name: /^sign in$/i }).click();
+  await page.getByRole("button", { name: /^(login|sign in)$/i }).click();
   await expect(homeHeading(page)).toBeVisible();
 }
 
@@ -116,9 +118,7 @@ test("add a passkey, sign in with it, then remove it", async ({ page }) => {
     );
     await page.goto(`/login?redirect=${redirect}`);
     // The stock form is still there, untouched, above the passkey button.
-    await expect(
-      page.getByRole("button", { name: /^sign in$/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /^(login|sign in)$/i })).toBeVisible();
     await passkeyButton(page).click();
 
     await expect(page).toHaveURL(new RegExp(`${OWN_PROFILE}$`));
@@ -180,7 +180,7 @@ test("typing before the plug loads is kept when the override takes effect", asyn
   );
 
   // The form's own state has the password too, not just the input element.
-  await page.getByRole("button", { name: /^sign in$/i }).click();
+  await page.getByRole("button", { name: /^(login|sign in)$/i }).click();
   await expect(homeHeading(page)).toBeVisible();
 });
 
@@ -205,6 +205,28 @@ test("a revealed password and keyboard focus survive the override", async ({
   await expect(
     page.getByRole("button", { name: /^hide password$/i }),
   ).toBeFocused();
+});
+
+test("the button follows the staff form only", async ({ page }) => {
+  await page.goto("/login");
+  // Directly after the staff form, inside the login card.
+  await expect(passkeyButton(page)).toBeVisible();
+  await expect(
+    page.locator("form:has(#password) + [data-care-passkeys-slot]"),
+  ).toContainText(/sign in with a passkey/i);
+
+  await page.getByRole("button", { name: /^forgot password\?$/i }).click();
+  await expect(passkeyButton(page)).toHaveCount(0);
+  await page.getByRole("button", { name: /back to (login|sign-in)/i }).click();
+  await expect(passkeyButton(page)).toBeVisible();
+
+  const patientTab = page.getByRole("tab", { name: /patient login/i });
+  if (await patientTab.count()) {
+    await patientTab.click();
+    await expect(passkeyButton(page)).toHaveCount(0);
+    await page.getByRole("tab", { name: /staff login/i }).click();
+    await expect(passkeyButton(page)).toBeVisible();
+  }
 });
 
 test("cancelling the passkey prompt shows no error", async ({ page }) => {
@@ -282,7 +304,8 @@ const ROOT_VARIABLES = [
 async function hostStyleSnapshot(page: Page) {
   return page.evaluate(
     ({ props, vars }) => {
-      const isPlug = (el: Element) => !!el.closest(".care-passkeys-fe");
+      const isPlug = (el: Element) =>
+        !!el.closest(".care-passkeys-fe, [data-care-passkeys-slot]");
       // care_fe's pre-React boot screen, removed once the app has mounted.
       const isBootScreen = (el: Element) => !!el.closest("#app-loading");
       const pathOf = (el: Element): string => {
