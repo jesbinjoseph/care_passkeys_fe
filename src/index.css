@@ -1,0 +1,400 @@
+/*
+ * care_passkeys_fe styles.
+ *
+ * Every rule is scoped under `.care-passkeys-fe`, so nothing here can reach
+ * host elements. No Tailwind output, no `:root` variables, no resets.
+ * Colours, radius and font come from care_fe's theme tokens (careui.css), so
+ * light/dark, colour-vision and high-contrast themes apply automatically; the
+ * fallbacks only matter outside CARE.
+ */
+
+.care-passkeys-fe {
+  --cpk-bg: var(--background, #fff);
+  --cpk-fg: var(--foreground, #0a0a0a);
+  --cpk-muted: var(--muted, #f5f5f5);
+  --cpk-muted-fg: var(--muted-foreground, #404040);
+  --cpk-border: var(--border, #e5e5e5);
+  --cpk-strong-border: var(--stronger-border, var(--strong-border, #d4d4d4));
+  --cpk-input: var(--input, #d4d4d4);
+  --cpk-ring: var(--ring, #059669);
+  --cpk-primary: var(--primary, #065f46);
+  --cpk-primary-fg: var(--primary-foreground, #ecfdf5);
+  --cpk-card: var(--card, #fff);
+  --cpk-destructive: var(--destructive, #dc2626);
+  --cpk-radius: var(--radius, 0.625rem);
+
+  color: var(--cpk-fg);
+  font-family: inherit;
+}
+
+/* --- Login: divider + passkey button under the staff sign-in card --------- */
+
+.care-passkeys-fe.cpk-login {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+  width: 100%;
+}
+
+.care-passkeys-fe .cpk-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--cpk-muted-fg);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.care-passkeys-fe .cpk-divider::before,
+.care-passkeys-fe .cpk-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--cpk-border);
+}
+
+/* --- Buttons (mirror care_fe's outline / primary / ghost variants) ------- */
+
+.care-passkeys-fe .cpk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 3rem;
+  padding: 0 1.125rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--cpk-radius) - 2px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 768px) {
+  .care-passkeys-fe .cpk-btn {
+    height: 2.5rem;
+    padding: 0 0.875rem;
+  }
+}
+
+.care-passkeys-fe .cpk-btn svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.care-passkeys-fe .cpk-btn:focus-visible {
+  outline: 2px solid var(--cpk-ring);
+  outline-offset: 2px;
+}
+
+.care-passkeys-fe .cpk-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.care-passkeys-fe .cpk-btn--block {
+  width: 100%;
+}
+
+.care-passkeys-fe .cpk-btn--outline {
+  border-color: var(--cpk-strong-border);
+  background: var(--cpk-bg);
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 0.1),
+    0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.care-passkeys-fe .cpk-btn--outline:hover {
+  background: var(--cpk-muted);
+}
+
+.care-passkeys-fe .cpk-btn--primary {
+  border-color: color-mix(in oklab, var(--cpk-primary) 90%, black);
+  background: var(--cpk-primary);
+  color: var(--cpk-primary-fg);
+  box-shadow: 0 4px 6px -1px
+    color-mix(in oklab, var(--cpk-primary) 50%, transparent);
+}
+
+.care-passkeys-fe .cpk-btn--primary:hover {
+  background: color-mix(in oklab, var(--cpk-primary) 90%, transparent);
+}
+
+.care-passkeys-fe .cpk-btn--ghost:hover {
+  background: var(--cpk-muted);
+}
+
+.care-passkeys-fe .cpk-btn--danger {
+  border-color: color-mix(in oklab, var(--cpk-destructive) 70%, transparent);
+  background: color-mix(in oklab, var(--cpk-destructive) 10%, transparent);
+  color: var(--cpk-destructive);
+}
+
+.care-passkeys-fe .cpk-btn--danger:hover {
+  background: color-mix(in oklab, var(--cpk-destructive) 20%, transparent);
+}
+
+.care-passkeys-fe .cpk-btn--icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+}
+
+.care-passkeys-fe .cpk-btn--icon.cpk-btn--danger-text {
+  color: var(--cpk-destructive);
+}
+
+.care-passkeys-fe .cpk-spinner {
+  animation: care-passkeys-fe-spin 1s linear infinite;
+}
+
+@keyframes care-passkeys-fe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Form controls -------------------------------------------------------- */
+
+.care-passkeys-fe .cpk-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.care-passkeys-fe .cpk-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.care-passkeys-fe .cpk-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--cpk-input);
+  border-radius: calc(var(--cpk-radius) - 2px);
+  background: var(--cpk-bg);
+  color: var(--cpk-fg);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.care-passkeys-fe .cpk-input:focus-visible {
+  outline: 2px solid var(--cpk-ring);
+  outline-offset: 0;
+}
+
+/* --- Profile section (mirrors care_fe's UserProfileSection) -------------- */
+
+.care-passkeys-fe.cpk-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.care-passkeys-fe .cpk-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.care-passkeys-fe .cpk-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.care-passkeys-fe .cpk-title svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--cpk-muted-fg);
+}
+
+.care-passkeys-fe .cpk-muted {
+  margin: 0.25rem 0 0;
+  color: var(--cpk-muted-fg);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.care-passkeys-fe .cpk-separator {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--cpk-border);
+}
+
+.care-passkeys-fe .cpk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.care-passkeys-fe .cpk-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--cpk-border);
+}
+
+.care-passkeys-fe .cpk-row:first-child {
+  padding-top: 0;
+}
+
+.care-passkeys-fe .cpk-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.care-passkeys-fe .cpk-row-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  color: var(--cpk-muted-fg);
+}
+
+.care-passkeys-fe .cpk-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.care-passkeys-fe .cpk-row-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.care-passkeys-fe .cpk-row-meta {
+  margin: 0.25rem 0 0;
+  color: var(--cpk-muted-fg);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.care-passkeys-fe .cpk-row-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.care-passkeys-fe .cpk-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.care-passkeys-fe .cpk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--cpk-primary) 35%, transparent);
+  border-radius: calc(var(--cpk-radius) - 4px);
+  background: color-mix(in oklab, var(--cpk-primary) 10%, transparent);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.care-passkeys-fe .cpk-empty,
+.care-passkeys-fe .cpk-note {
+  margin: 0;
+  color: var(--cpk-muted-fg);
+  font-size: 0.875rem;
+}
+
+.care-passkeys-fe .cpk-error {
+  margin: 0;
+  color: var(--cpk-destructive);
+  font-size: 0.875rem;
+}
+
+.care-passkeys-fe .cpk-section-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.care-passkeys-fe .cpk-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* --- Dialog (portal elements carry the root class themselves) ------------ */
+
+.care-passkeys-fe.cpk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.care-passkeys-fe.cpk-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  box-sizing: border-box;
+  display: grid;
+  gap: 1rem;
+  width: calc(100% - 2rem);
+  max-width: 28rem;
+  padding: 1.5rem;
+  border: 1px solid var(--cpk-border);
+  border-radius: var(--cpk-radius);
+  background: var(--cpk-card);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  transform: translate(-50%, -50%);
+}
+
+.care-passkeys-fe .cpk-dialog-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.care-passkeys-fe .cpk-dialog-description {
+  margin: 0.375rem 0 0;
+  color: var(--cpk-muted-fg);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.care-passkeys-fe .cpk-dialog-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.care-passkeys-fe .cpk-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
