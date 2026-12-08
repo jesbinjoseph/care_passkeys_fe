@@ -37,6 +37,10 @@
   width: 100%;
 }
 
+[data-care-passkeys-slot][data-gapped] > .care-passkeys-fe.cpk-login {
+  margin-top: 0;
+}
+
 .care-passkeys-fe .cpk-divider {
   display: flex;
   align-items: center;

@@ -42,6 +42,8 @@ Without WebAuthn (plain HTTP outside `localhost`, or an old browser), the login 
   4. reloads to the same-origin `?redirect=`.
   It relies on care_fe 3.1's localStorage key names, which are all listed in that one file.
 
+- **Translations:** care_fe fetches a plugin's strings from `<origin of meta.url>/locale/<lang>.json`, dropping any path. A plug served under a path on the host's own origin (e.g. `/mfe-plugs/care_passkeys_fe/`) would get care_fe's own file and show raw keys such as `sign_in_with_passkey`. So the English strings also ship inside the bundle and are added to the host's i18next instance, without overwriting anything the host loads. The e2e suite covers this.
+
 ## Develop
 
 ```bash

@@ -1,6 +1,6 @@
 {
   "name": "care_passkeys_fe",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Passkey sign-in for CARE 3.1: login-form override and profile passkey manager.",
   "type": "module",

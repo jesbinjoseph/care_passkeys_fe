@@ -136,6 +136,13 @@ function useSlotAfterStaffForm() {
         slot.remove();
       } else if (form.nextElementSibling !== slot) {
         form.after(slot);
+        // A flex/grid parent already spaces its children; don't add ours.
+        const parent = form.parentElement;
+        const gap = parent ? getComputedStyle(parent).rowGap : "";
+        slot.toggleAttribute(
+          "data-gapped",
+          !!gap && gap !== "normal" && gap !== "0px",
+        );
       }
     };
     place();

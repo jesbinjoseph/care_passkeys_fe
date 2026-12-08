@@ -118,7 +118,9 @@ test("add a passkey, sign in with it, then remove it", async ({ page }) => {
     );
     await page.goto(`/login?redirect=${redirect}`);
     // The stock form is still there, untouched, above the passkey button.
-    await expect(page.getByRole("button", { name: /^(login|sign in)$/i })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /^(login|sign in)$/i }),
+    ).toBeVisible();
     await passkeyButton(page).click();
 
     await expect(page).toHaveURL(new RegExp(`${OWN_PROFILE}$`));
@@ -239,6 +241,20 @@ test("cancelling the passkey prompt shows no error", async ({ page }) => {
   await page.waitForTimeout(1000);
   await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
   await expect(page).toHaveURL(/\/login/);
+});
+
+test("strings show when the host can't fetch the plug's locale", async ({
+  page,
+}) => {
+  // care_fe fetches `<origin of meta.url>/locale/<lng>.json`. A plug served
+  // under a path on the host's origin gets care_fe's own file there, which
+  // has none of the plug's keys.
+  await page.route(`${PLUG_ORIGIN}/locale/**`, (route) =>
+    route.fulfill({ json: {} }),
+  );
+  await page.goto("/login");
+  await expect(passkeyButton(page)).toBeVisible();
+  await expect(page.getByText("sign_in_with_passkey")).toHaveCount(0);
 });
 
 test("passkey button is hidden without WebAuthn", async ({ page }) => {
